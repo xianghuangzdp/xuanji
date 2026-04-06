@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id            String   @id @default(uuid())
+  name          String
+  description   String?
+  repoUrl       String
+  branch        String   @default("main")
+  
+  installCmd    String?
+  buildCmd      String?
+  testCmd       String?
+  packageCmd    String?
+  startCmd      String?
+  
+  outputDir     String   @default("dist")
+  deployType    String   @default("LOCAL")
+  deployPath    String?
+  
+  envVars       EnvVar[]
+  pipelines     Pipeline[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  @@map("projects")
+}
+
+model EnvVar {
+  id          String  @id @default(uuid())
+  key         String
+  value       String
+  isSecret    Boolean @default(false)
+  
+  projectId   String
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  @@map("env_vars")
+}
+
+model Pipeline {
+  id            String    @id @default(uuid())
+  
+  projectId     String
+  project       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  branch        String
+  commitHash    String?
+  commitMessage String?
+  
+  status        String    @default("PENDING")
+  trigger       String    @default("MANUAL")
+  triggerBy     String?
+  
+  startedAt     DateTime  @default(now())
+  completedAt   DateTime?
+  duration      Int?
+  
+  stages        Stage[]
+  logs          Log[]
+  
+  @@map("pipelines")
+}
+
+model Stage {
+  id            String    @id @default(uuid())
+  
+  pipelineId    String
+  pipeline      Pipeline  @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
+  
+  name          String
+  order         Int
+  status        String    @default("PENDING")
+  
+  startedAt     DateTime?
+  completedAt   DateTime?
+  duration      Int?
+  
+  errorMessage  String?
+  
+  @@map("stages")
+}
+
+model Log {
+  id          String   @id @default(uuid())
+  
+  pipelineId  String
+  pipeline    Pipeline @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
+  
+  stage       String
+  level       String   @default("INFO")
+  message     String
+  timestamp   DateTime @default(now())
+  
+  @@map("logs")
+}

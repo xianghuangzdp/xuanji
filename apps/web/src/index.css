@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-gray-50 text-gray-900;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-gray-100;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-300 rounded;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-400;
+}
+.log-content {
+  @apply font-mono text-sm;
+}
+
+.log-info {
+  @apply text-gray-700;
+}
+
+.log-warn {
+  @apply text-yellow-600;
+}
+
+.log-error {
+  @apply text-red-600;
+}
+
+.log-debug {
+  @apply text-gray-500;
+}
